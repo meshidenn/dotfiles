@@ -136,3 +136,4 @@ home/
 - 監査時のプラン全文: `~/.claude/plans/claude-code-pc-jiggly-seahorse.md`
 - Claude Code の memory にも構成メモあり（agents-md-single-source / dotfiles-stow-layout）
 - Linux 機ではリモート URL の更新が必要: `git remote set-url origin git@github.com:meshidenn/dotfiles.git`（旧 URL もリダイレクトで当面は動く）。ローカルディレクトリ名も `~/dotfiles` に揃えるなら「stow -D 全解除 → mv → 再 stow」の順で
+- リポジトリのローカル名 `setting_backup` → `dotfiles` リネームは実施済み（2026-07-05）
