@@ -5,7 +5,7 @@ let
   dotfilesDir = "${config.home.homeDirectory}/dotfiles";
 in
 {
-  imports = [ ./claude-settings.nix ];
+  imports = [ ./claude-settings.nix ./codex-skills.nix ];
 
   # home-manager 自身のバージョン互換基準(初回導入時の値から変えない)
   home.stateVersion = "25.05";
@@ -29,24 +29,7 @@ in
   # ===== bash(旧 bash/ stow パッケージ。旧 Linux 機の残骸は linux.nix に隔離) =====
   programs.bash = {
     enable = true;
-    historyControl = [ "ignoreboth" ];
-    historySize = 1000;
-    historyFileSize = 2000;
-    shellOptions = [ "histappend" "checkwinsize" ];
-    shellAliases = {
-      ls = "ls --color=auto";
-      ll = "ls -alF --color=auto";
-      la = "ls -A --color=auto";
-      l = "ls -CF --color=auto";
-      g = "git";
-      k = "kubectl";
-      gitpp = "git pull -r --au && git push";
-      grep = "grep --color=auto";
-    };
-    initExtra = ''
-      # vi キーバインド
-      set -o vi
-    '';
+    initExtra = builtins.readFile ./files/bash/common.bash;
   };
 
   # ===== プロンプト・シェル統合(bash への init 埋め込みは各 programs.* が自動生成) =====
@@ -61,48 +44,20 @@ in
   # ===== tmux(旧 tmux/ stow パッケージの5行を移植) =====
   programs.tmux = {
     enable = true;
-    # マウスでスクロール(ホイールで copy-mode に入る)・ペイン選択を可能にする
-    mouse = true;
-    # スクロールバック保持行数(デフォルト2000)
-    historyLimit = 50000;
-    extraConfig = ''
-      set -g prefix C-q
-      unbind C-b
-      set-option -g default-terminal screen-256color
-      set-option -g default-shell /bin/bash
-      set -g terminal-overrides 'xterm:colors=256'
-      set -g default-command /bin/bash
-    '';
+    extraConfig = builtins.readFile ./files/tmux.conf;
   };
 
   # ===== git(旧 git/ stow パッケージ) =====
   programs.git = {
     enable = true;
+    includes = [ { path = "${config.xdg.configHome}/dotfiles/git.conf"; } ];
     settings = {
-      user = {
-        name = "meshidenn";
-        email = "mesitahiro@hotmail.com";
-      };
-      alias = {
-        gr = "log --graph --date=short --decorate=short --pretty=format:'%Cgreen%h %Creset%cd %Cblue%cn %Cred%d %Creset%s'";
-        st = "status";
-        cm = "commit";
-        cmm = "commit -m";
-        a = "add";
-        au = "add -u";
-        b = "branch";
-        c = "checkout";
-        # Untracked files を表示せず、not staged と staged だけの状態を出力する
-        stt = "status -uno";
-        # 行ごとの差分じゃなくて、単語レベルでの差分を色付きで表示する
-        difff = "diff --word-diff";
-      };
-      core.editor = "vim";
-      # /opt/homebrew ハードコードをやめ、PATH 上の gh に解決させる
+      # gh がない portable 環境には credential helper を持ち込まない
       credential."https://github.com".helper = [ "" "!gh auth git-credential" ];
       credential."https://gist.github.com".helper = [ "" "!gh auth git-credential" ];
     };
   };
+  xdg.configFile."dotfiles/git.conf".source = ./files/git.conf;
   xdg.configFile."git/ignore".source = ./files/git-ignore;
 
   # ===== mutable 系 symlink =====
